@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- A quest you focus from a map icon stays tracked while it is focused, also when it is in another zone. Before, it was untracked again right away and lost the focus.
+
 ## 0.5.0
 
 First release on CurseForge.
