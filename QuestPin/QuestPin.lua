@@ -243,6 +243,12 @@ function Reconcile()
     for questID in pairs(db.pinned) do
         if logZone[questID] then want[questID] = true; order[#order + 1] = questID end
     end
+    -- The focused (super-tracked) quest stays tracked. A click on a map icon tracks and focuses a quest;
+    -- untracking it right after would take the focus, and the quest log's selection, away again.
+    local focused = C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID()
+    if focused and logZone[focused] and not want[focused] then
+        want[focused] = true; order[#order + 1] = focused
+    end
     if db.autoZone then
         for questID in pairs(inZone) do
             if not want[questID] and not dismissed[questID] then
@@ -767,6 +773,7 @@ events:SetScript("OnEvent", function(self, event, ...)
         self:RegisterEvent("QUEST_LOG_UPDATE")
         self:RegisterEvent("QUEST_POI_UPDATE")
         self:RegisterEvent("QUEST_WATCH_LIST_CHANGED") -- untrack Blizzard's auto-tracked quests promptly
+        self:RegisterEvent("SUPER_TRACKING_CHANGED") -- untrack the quest that lost the focus
         self:RegisterEvent("QUEST_ACCEPTED")
         self:RegisterEvent("QUEST_REMOVED")
         self:RegisterEvent("QUEST_TURNED_IN")
