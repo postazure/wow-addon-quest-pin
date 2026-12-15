@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- A quest you untrack stays untracked when you come back to its zone or log in again. Before, it came back as soon as you changed zone.
+
 ## 0.5.0
 
 First release on CurseForge.
