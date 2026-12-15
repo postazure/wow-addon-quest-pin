@@ -26,11 +26,11 @@ local DEFAULTS = {
     sortByDistance = true,  -- nearest quests first in each tracker section
 }
 
-local db                -- QuestPinDB: { pinned = {[questID]=true}, giver = {[questID]=zoneName}, options... }
+local db                -- QuestPinDB: { pinned = {[questID]=true}, giver = {[questID]=zoneName},
+                        -- dismissed = {[questID]=true} (quests you untracked), options... }
 local inZone = {}       -- questID -> true, for quests in the current zone (rebuilt by Reconcile)
 local logZone = {}      -- questID -> quest log header (normally the zone the quest belongs to)
 local destCache = {}    -- questID -> zone info table or false (rebuilt by Reconcile)
-local dismissed = {}    -- questID -> true: zone quests you untracked; cleared when you change zone
 local zoneID, zoneName  -- the zone you're in
 local curZone           -- its map info (kept while flying)
 local busy = false      -- true while we change the watch list ourselves
@@ -198,6 +198,9 @@ function Reconcile()
         for questID in pairs(db.giver) do
             if not C_QuestLog.GetLogIndexForQuestID(questID) then db.giver[questID] = nil end
         end
+        for questID in pairs(db.dismissed) do
+            if not C_QuestLog.GetLogIndexForQuestID(questID) then db.dismissed[questID] = nil end
+        end
     end
 
     -- Which zone are we in? While flying, stay with the zone you took off from until you land.
@@ -213,7 +216,6 @@ function Reconcile()
     if newZoneID ~= zoneID then
         zoneID = newZoneID
         zoneName = zone and zone.name
-        wipe(dismissed)
     end
 
     -- Which quests are in it?
@@ -245,7 +247,7 @@ function Reconcile()
     end
     if db.autoZone then
         for questID in pairs(inZone) do
-            if not want[questID] and not dismissed[questID] then
+            if not want[questID] and not db.dismissed[questID] then
                 want[questID] = true; order[#order + 1] = questID
             end
         end
@@ -289,7 +291,7 @@ local function SetPinned(questID, pinned)
     if not db or not questID then return end
     if pinned then
         db.pinned[questID] = true
-        dismissed[questID] = nil
+        db.dismissed[questID] = nil
     else
         db.pinned[questID] = nil
     end
@@ -649,14 +651,14 @@ end
 -- Hooks on Blizzard's own tracking actions
 
 local function SetUpHooks()
-    -- Untracking a quest (tracker "Stop tracking", shift-click) unpins it, and hides a zone quest
-    -- until you leave the zone.
+    -- Untracking a quest (tracker "Stop tracking", shift-click) unpins it, and keeps it
+    -- untracked, in its zone too, until you pin it.
     local removedID, removedWasPinned
     hooksecurefunc(C_QuestLog, "RemoveQuestWatch", function(questID)
         if busy or not questID or not db then return end
         removedID, removedWasPinned = questID, db.pinned[questID]
         db.pinned[questID] = nil
-        if inZone[questID] then dismissed[questID] = true end
+        db.dismissed[questID] = true
         Refresh()
     end)
 
@@ -670,7 +672,7 @@ local function SetUpHooks()
             elseif removedID == questID and not removedWasPinned then
                 SetPinned(questID, true) -- clicked a tracked zone quest whose box was empty
             else
-                dismissed[questID] = nil -- unpinned: stays tracked if it's in your zone
+                db.dismissed[questID] = nil -- unpinned: stays tracked if it's in your zone
                 Reconcile()
             end
             removedID = nil
@@ -755,6 +757,7 @@ events:SetScript("OnEvent", function(self, event, ...)
         db = QuestPinDB
         db.pinned = db.pinned or {}
         db.giver = db.giver or {}
+        db.dismissed = db.dismissed or {}
         for k, v in pairs(DEFAULTS) do
             if db[k] == nil then db[k] = v end
         end
@@ -793,7 +796,7 @@ events:SetScript("OnEvent", function(self, event, ...)
         if questID then
             db.pinned[questID] = nil
             db.giver[questID] = nil
-            dismissed[questID] = nil
+            db.dismissed[questID] = nil
         end
         Refresh()
     else

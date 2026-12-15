@@ -25,7 +25,7 @@ A WoW Forever addon (interface 16001) that keeps Blizzard's quest tracker focuse
 
 In the quest log, a tick means **pinned**. Zone quests are tracked without a tick; ticking one moves it to the Pinned section, so it stays tracked when you leave. Unticking it puts it back in the zone section (or untracks it if it's not in your zone).
 
-In the tracker, **Stop tracking** unpins a quest. For a zone quest, it also hides it until you leave the zone.
+In the tracker, **Stop tracking** unpins a quest and keeps it untracked, in its own zone too, until you pin it again. To go back to automatic tracking, tick its box in the quest log and untick it.
 
 Hover a quest in the log to see where it goes and where it came from.
 
