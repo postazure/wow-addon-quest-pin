@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- In a dungeon that has no map, the zone section no longer lists quests from the whole continent.
+
 ## 0.5.0
 
 First release on CurseForge.

@@ -88,6 +88,8 @@ local function CurrentZone()
         local name, _, _, _, _, _, _, id = GetInstanceInfo()
         if name and name ~= "" then instName, instanceID = name, id end
     end
+    -- Dungeons without a map of their own report the continent; its quests aren't in here.
+    if instName and info and info.mapType <= Enum.UIMapType.Continent then info = nil end
     if not info and not instName then return nil end
 
     local zone = { maps = {}, names = {} }
