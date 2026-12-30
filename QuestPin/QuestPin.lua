@@ -392,6 +392,9 @@ local function BlockOnEnter(block) block:OnHeaderEnter() end
 local function BlockOnLeave(block) block:OnHeaderLeave() end
 
 local function MakeBlockClickable(block)
+    -- Keep the block below its quest item button (a sibling), or it takes the button's mouse clicks.
+    -- Redone every time: Blizzard re-parents reused blocks, which resets the level.
+    block:SetFrameLevel(block:GetParent():GetFrameLevel())
     if block.questPinClickable then return end
     block.questPinClickable = true
     block:EnableMouse(true)

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The item button next to a tracked quest can be clicked again. Before, the clickable quest text covered it.
+
 ## 0.5.0
 
 First release on CurseForge.
